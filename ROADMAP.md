@@ -565,6 +565,7 @@ Plano aprovado: **7a** preparar o projeto para produção · **7b** criar o serv
 
 - **Transmissão de tela fluida**: ainda trava e não é fluida (ver "Refinamento de qualidade" abaixo).
 - **Som da transmissão de tela abafado**: revisar taxa de bits, canais e processamento do áudio do PC (o _preset_ de música e o caminho nativo → AudioWorklet).
+- **Dois volumes separados**: um controle para o som da transmissão de tela e outro só para as vozes da chamada (ex.: abaixar o jogo sem abaixar os amigos). Os dois já chegam como faixas separadas do LiveKit (`ScreenShareAudio` e `Microphone`), então dá para ter um volume para cada.
 - **Autenticação forte**: verificação em duas etapas (TOTP, app autenticador), confirmação de e-mail, recuperação de senha, tela de sessões ativas, alerta de login novo; avaliar _passkeys_.
 - **Identidade visual própria**: paleta **vermelho e preto**, bem diferente do Discord.
 - **Novo nome e nova logo** (site, app desktop, instalador e futuramente o app de celular).
