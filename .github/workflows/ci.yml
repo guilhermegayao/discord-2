@@ -3,6 +3,8 @@ name: CI
 on:
   push:
     branches: [main]
+    # Tag de versão (ex.: v0.2.0): além do CI, publica o instalador numa Release.
+    tags: ['v*']
   pull_request:
 
 # Cancela execuções antigas do mesmo branch/PR quando chega um push novo
@@ -70,6 +72,8 @@ jobs:
     name: Instalador Windows (.exe)
     runs-on: windows-latest
     timeout-minutes: 20
+    permissions:
+      contents: write # criar a Release quando for tag
 
     steps:
       - uses: actions/checkout@v7
@@ -101,6 +105,14 @@ jobs:
           path: apps/desktop/release/*.exe
           if-no-files-found: error
           retention-days: 14
+
+      # Link fixo para os amigos baixarem: .../releases/latest
+      - name: Publicar Release (só em tag de versão)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" apps/desktop/release/*.exe --title "discord-2 $GITHUB_REF_NAME" --generate-notes
 
   # Publica as imagens de produção (Fase 7) no GitHub Container Registry.
   # Só na main e só depois dos testes. A VPS (KingHost) é x86: build nativo
