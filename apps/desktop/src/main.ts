@@ -16,7 +16,7 @@ import { isAppUrl, isPermissionAllowed, isSafeExternalUrl } from './navigation.j
 import { PickerBroker, toPickerSources } from './picker.js';
 import { isSystemAudioSupported, loadLoopback, SystemAudioSession } from './systemAudio.js';
 
-const appUrl = resolveAppUrl();
+const appUrl = resolveAppUrl(process.env, app.isPackaged);
 const broker = new PickerBroker();
 const loopback = loadLoopback();
 const systemAudioAvailable = isSystemAudioSupported(process.platform, os.release(), loopback);

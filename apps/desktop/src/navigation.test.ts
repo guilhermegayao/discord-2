@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_APP_URL, resolveAppUrl } from './config.js';
+import { DEV_APP_URL, PRODUCTION_APP_URL, resolveAppUrl } from './config.js';
 import { isAppUrl, isPermissionAllowed, isSafeExternalUrl } from './navigation.js';
 
 const app = new URL('http://localhost:5174');
@@ -42,8 +42,20 @@ describe('isPermissionAllowed', () => {
 });
 
 describe('resolveAppUrl', () => {
-  it('usa o Vite local por padrão', () => {
-    expect(resolveAppUrl({}).toString()).toBe(`${DEFAULT_APP_URL}/`);
+  it('em desenvolvimento usa o Vite local', () => {
+    expect(resolveAppUrl({}).toString()).toBe(`${DEV_APP_URL}/`);
+  });
+
+  it('instalado, abre o site no ar por HTTPS', () => {
+    const url = resolveAppUrl({}, true);
+    expect(url.toString()).toBe(`${PRODUCTION_APP_URL}/`);
+    expect(url.protocol).toBe('https:');
+  });
+
+  it('a variável de ambiente vale mesmo no app instalado', () => {
+    expect(resolveAppUrl({ DISCORD2_APP_URL: 'http://localhost:5174' }, true).origin).toBe(
+      'http://localhost:5174',
+    );
   });
 
   it('aceita outro endereço pela variável de ambiente', () => {
