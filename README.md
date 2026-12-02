@@ -2,7 +2,22 @@
 
 App de chat, voz e **compartilhamento de tela** no estilo Discord, feito para usar com amigos (inclusive quem usa iPhone) e como projeto de portfólio.
 
+**🌐 No ar: https://discord2-gui.duckdns.org** · **⬇️ App para Windows: [última versão](https://github.com/guilhermegayao/discord-2/releases/latest)**
+
 > 🚧 Em desenvolvimento. Veja o progresso e as decisões no [ROADMAP.md](ROADMAP.md).
+
+## Arquitetura em produção
+
+```
+navegador / app desktop
+   │  HTTPS 443                         │  WebRTC (UDP 7882, TURN 3478)
+   ▼                                    ▼
+Caddy ── /api, Socket.IO ──► servidor Nest ──► PostgreSQL
+  │  (HTTPS automático)            │ tokens e webhooks
+  └── livekit.* ────────────────► LiveKit (voz e tela)
+```
+
+Tudo em Docker numa VPS em São Paulo. O CI testa cada push e publica as imagens; o deploy é um botão no GitHub Actions; o banco tem backup diário. Detalhes em [deploy/README.md](deploy/README.md).
 
 ## Stack
 
@@ -13,7 +28,9 @@ App de chat, voz e **compartilhamento de tela** no estilo Discord, feito para us
 | Web           | React 19, Vite 8, TanStack Query, React Router, livekit-client, TypeScript           |
 | Compartilhado | `@discord-2/shared`: schemas Zod, tipos e eventos do socket usados por todos os apps |
 | Qualidade     | Vitest, Testing Library, MSW, supertest, ESLint, Prettier, GitHub Actions            |
-| Em breve      | Electron (desktop), Expo (mobile)                                                    |
+| Desktop       | Electron, módulo nativo C++ (som do PC no Windows), electron-builder                 |
+| Produção      | Docker, Caddy, VPS Linux, GitHub Actions (CI, imagens e deploy)                      |
+| Em breve      | Expo (mobile)                                                                        |
 
 ## O que já funciona
 
@@ -120,16 +137,17 @@ $env:DB_TESTS='1'; npm test -w @discord-2/server
 
 O app desktop abre o mesmo front do navegador numa janela própria, com um seletor de tela/janela no estilo do app.
 
-- **Baixar**: na aba _Actions_ do GitHub, abra a execução mais recente do CI e baixe o artefato `discord-2-windows` (um `.zip` com o instalador).
+- **Baixar**: em [Releases](https://github.com/guilhermegayao/discord-2/releases/latest), baixe o `discord-2-setup-….exe`. O app abre o site no ar, então é só instalar e entrar com sua conta.
+- **Publicar uma versão nova**: suba a versão em `apps/desktop/package.json` e crie uma tag (`git tag v0.2.0 && git push origin v0.2.0`). O CI gera o instalador e cria a Release.
 - **Gerar na sua máquina**: `npm run dist:desktop` (o `.exe` sai em `apps/desktop/release/`).
 - **Primeira execução**: o instalador não é assinado, então o Windows SmartScreen mostra "O Windows protegeu o computador". Clique em **Mais informações → Executar assim mesmo**.
-- Por enquanto o app aponta para `http://localhost:5174`, então o projeto precisa estar rodando (`npm run dev`). Para outra URL, defina `DISCORD2_APP_URL` antes de abrir.
+- O app instalado abre `https://discord2-gui.duckdns.org`; em desenvolvimento (`npm run dev:desktop`), o Vite local. Para outra URL, defina `DISCORD2_APP_URL` antes de abrir.
 - **Som do PC sem eco** (Windows 11): no seletor, deixe marcado **🔊 Incluir som do PC**. Vai o som de jogos, vídeos e música, mas não as vozes da chamada, que tocam dentro do app.
 - Gerar o instalador na sua máquina exige o **Visual Studio Build Tools** (carga "Desenvolvimento para desktop com C++"), por causa do módulo nativo de áudio.
 
 ## Deploy
 
-Produção numa VM gratuita da Oracle, com Docker Compose: Caddy (HTTPS automático), servidor, Postgres e LiveKit com TURN. As imagens são publicadas pelo CI no GitHub Container Registry. Passo a passo em [deploy/README.md](deploy/README.md).
+Produção numa VPS Linux em São Paulo, com Docker Compose: Caddy (HTTPS automático), servidor, Postgres e LiveKit com TURN. As imagens são publicadas pelo CI no GitHub Container Registry. Passo a passo em [deploy/README.md](deploy/README.md).
 
 ## Autenticação (resumo)
 

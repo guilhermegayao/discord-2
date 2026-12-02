@@ -10,18 +10,18 @@ Prioridade: PC (web + desktop) primeiro, mobile depois. Custo: o mínimo possív
 
 ## Status das fases
 
-| Fase | Entrega                                                                   | Status                            |
-| ---- | ------------------------------------------------------------------------- | --------------------------------- |
-| 0    | Fundação: monorepo, Postgres, `/health`, tela inicial, lint, testes, CI   | ✅ Concluída                      |
-| 1    | Contas: cadastro, login, sessão persistente com refresh token             | ✅ Concluída                      |
-| 2    | Servidores e chat: canais de texto, mensagens em tempo real, paginação    | ✅ Concluída                      |
-| 3    | Social: convites, membros, presença, "digitando...", DMs                  | ✅ Concluída                      |
-| 4    | Voz com LiveKit                                                           | ✅ Concluída                      |
-| 5    | Compartilhamento de tela no navegador (getDisplayMedia)                   | ✅ Concluída                      |
-| 6a   | App desktop Electron: seletor próprio de tela/janela, instalador `.exe`   | ✅ Concluída                      |
-| 6b   | Áudio do sistema no app sem eco (módulo nativo do Windows)                | ✅ Concluída (falta teste manual) |
-| 7    | Deploy: VPS em São Paulo com Caddy, Postgres e LiveKit próprio            | 🔄 Em andamento (7a e 7b prontas) |
-| 8    | Mobile com Expo (incluindo tela no iOS via ReplayKit/Broadcast Extension) | —                                 |
+| Fase | Entrega                                                                   | Status                                     |
+| ---- | ------------------------------------------------------------------------- | ------------------------------------------ |
+| 0    | Fundação: monorepo, Postgres, `/health`, tela inicial, lint, testes, CI   | ✅ Concluída                               |
+| 1    | Contas: cadastro, login, sessão persistente com refresh token             | ✅ Concluída                               |
+| 2    | Servidores e chat: canais de texto, mensagens em tempo real, paginação    | ✅ Concluída                               |
+| 3    | Social: convites, membros, presença, "digitando...", DMs                  | ✅ Concluída                               |
+| 4    | Voz com LiveKit                                                           | ✅ Concluída                               |
+| 5    | Compartilhamento de tela no navegador (getDisplayMedia)                   | ✅ Concluída                               |
+| 6a   | App desktop Electron: seletor próprio de tela/janela, instalador `.exe`   | ✅ Concluída                               |
+| 6b   | Áudio do sistema no app sem eco (módulo nativo do Windows)                | ✅ Concluída (falta teste manual)          |
+| 7    | Deploy: VPS em São Paulo com Caddy, Postgres e LiveKit próprio            | 🔄 7a, 7b e 7c prontas; falta o teste real |
+| 8    | Mobile com Expo (incluindo tela no iOS via ReplayKit/Broadcast Extension) | —                                          |
 
 ---
 
@@ -454,7 +454,7 @@ Prioridade: PC (web + desktop) primeiro, mobile depois. Custo: o mínimo possív
 
 ---
 
-## Fase 7 — Deploy 🔄 (7a: 03/11/2026 · 7b: 19/11/2026)
+## Fase 7 — Deploy 🔄 (7a: 03/11/2026 · 7b: 19/11/2026 · 7c: 02/12/2026)
 
 Plano aprovado: **7a** preparar o projeto para produção · **7b** criar o servidor e subir · **7c** app desktop apontando para o endereço público, deploy pelo GitHub, backup e o teste real entre dois PCs. Endereço: subdomínio gratuito do **DuckDNS**.
 
@@ -530,9 +530,36 @@ Plano aprovado: **7a** preparar o projeto para produção · **7b** criar o serv
 - O DuckDNS pede **reCAPTCHA** a cada login: o Guilherme resolveu e o resto foi automatizado.
 - O Docker Desktop do PC estava fechado; a VPS serviu de máquina de build.
 
+### 7c — O que foi feito
+
+- **App desktop no site real**: instalado, ele abre `https://discord2-gui.duckdns.org`; em desenvolvimento continua no Vite local (decidido por `app.isPackaged`). `DISCORD2_APP_URL` ainda troca o endereço nos dois casos.
+- **Instalador por link fixo**: uma tag `v*` faz o CI gerar o `.exe` e criar uma **Release** no GitHub (`/releases/latest`), em vez do artefato do Actions, que exige login e some em 14 dias.
+- **Deploy por botão** (`.github/workflows/deploy.yml`, _Run workflow_):
+  - entra na VPS por SSH e roda o `deploy/deploy.sh` (pull, imagens novas, recria o que mudou, limpa imagens velhas, espera o `/api/health`);
+  - usa uma **chave só de deploy**, que na VPS só executa esse script (`command=` + `restrict` no `authorized_keys`). Testado: pedir outro comando com ela roda o deploy, e não o comando pedido;
+  - a chave do servidor SSH fica fixa no workflow, contra uma máquina que se passe pela VPS.
+- **Backup diário** (`deploy/backup.sh`, cron às 3h30): `pg_dump` compactado, os 7 mais recentes. **Restauração testada** num banco temporário, com as mesmas contagens do banco real.
+- **Celular**: a coluna de canais vira uma gaveta (☰) em tela estreita; antes ela sumia e não dava para entrar na voz.
+- README com o link do site, o download do app e um desenho da arquitetura.
+
+### Decisões tomadas (7c)
+
+| Decisão                                          | Motivo                                                                                                                |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| **Deploy por botão, não automático a cada push** | Você decide a hora de atualizar (ninguém cai da chamada no meio de um push). Automatizar depois é só mudar o gatilho. |
+| **Chave SSH com `command=` forçado**             | Se o segredo do GitHub vazar, quem pegar só consegue fazer um deploy da `main`, e não abrir um terminal na VPS.       |
+| **Release por tag**                              | Link fixo e público para os amigos; cada versão fica registrada com as notas geradas pelos commits.                   |
+| **Backup na própria VPS**                        | Simples e já protege de erro humano e bug. Cópia fora da VPS ficou no backlog.                                        |
+
+### Imprevistos (7c)
+
+- Um _heredoc_ com `EOF` no meio do texto fechou antes da hora e algumas linhas de documentação rodaram como comandos no PC; nenhum efeito (os comandos falharam sem mudar nada). Lição: texto com blocos de shell vai por arquivo, não por heredoc.
+
 ### Pendências
 
-- **7c**: app desktop apontando para o endereço público; botão de deploy no GitHub Actions; backup diário do banco; o teste real entre dois PCs (incluindo pelo 4G, para testar o TURN).
+- **O Guilherme cadastra o segredo `DEPLOY_SSH_KEY`** no GitHub (ver `deploy/README.md`) e testa o botão.
+- **Primeira Release**: criar a tag `v0.1.0`.
+- **O teste real** entre dois PCs e pelo celular no 4G (TURN).
 
 ---
 
@@ -584,6 +611,7 @@ Plano aprovado: **7a** preparar o projeto para produção · **7b** criar o serv
 - Notificações (navegador/desktop) para DMs e menções.
 - Investigar o crash nativo raro dos testes no Windows (ver Fase 2).
 - Imagem do servidor menor (hoje 845 MB): instalar só as dependências do servidor (o `npm ci` com workspace leva pacotes de outros).
+- Cópia do backup para fora da VPS (outro provedor ou armazenamento de objetos), criptografada.
 - TURN via TLS na porta 443, para redes que bloqueiam UDP e portas incomuns (Wi-Fi de empresa e faculdade).
 - **Refinamento de qualidade no fim do projeto** (pedido do Guilherme): ajustar voz (codec, supressão de ruído, ganho) e compartilhamento de tela (resolução, fps, taxa de bits por qualidade, codec como VP9/AV1), medindo com uso real. O que já sabemos do teste da Fase 5:
   - **Tela**:
