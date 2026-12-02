@@ -1,0 +1,46 @@
+name: Deploy
+
+# Botão em Actions → Deploy → Run workflow. Atualiza a VPS para a última
+# versão da main (as imagens já publicadas pelo CI).
+on:
+  workflow_dispatch:
+
+# Nunca dois deploys ao mesmo tempo; um novo espera o anterior terminar.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Atualizar a produção
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: https://discord2-gui.duckdns.org
+
+    env:
+      HOST: discord2-gui.duckdns.org
+      # Chave pública do servidor SSH da VPS (não é segredo). Fixar aqui impede
+      # que o deploy converse com uma máquina que se passe pela VPS.
+      HOST_KEY: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG/e9rJDmettHixpAtCDbGScbx7RhIge26Qyrz1kI1U/
+
+    steps:
+      - name: Preparar a chave SSH de deploy
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          echo "$HOST $HOST_KEY" > ~/.ssh/known_hosts
+
+      # Na VPS, essa chave só consegue rodar deploy/deploy.sh (ver deploy/README.md).
+      - name: Rodar o deploy na VPS
+        run: ssh -i ~/.ssh/deploy -o BatchMode=yes "root@$HOST"
+
+      - name: Conferir o site no ar
+        run: curl -fsS "https://$HOST/api/health"
