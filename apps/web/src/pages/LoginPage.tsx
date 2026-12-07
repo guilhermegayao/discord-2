@@ -5,6 +5,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { redirectTarget } from '../auth/redirect';
 import { applyServerErrors } from '../auth/serverErrors';
+import { RubiWordmark } from '../brand/RubiLogo';
 import { FormField } from '../components/FormField';
 
 export function LoginPage() {
@@ -31,6 +32,9 @@ export function LoginPage() {
 
   return (
     <main className="auth">
+      <Link to="/" className="auth__brand" aria-label="Rubi, página inicial">
+        <RubiWordmark size={40} />
+      </Link>
       <form className="card" onSubmit={(e) => void onSubmit(e)} noValidate>
         <h1>Boas-vindas de volta!</h1>
         <p className="muted">Entre para continuar.</p>
