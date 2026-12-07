@@ -33,3 +33,10 @@
 livekit.{$APP_DOMAIN} {
 	reverse_proxy livekit:7880
 }
+
+# Endereço antigo (opcional, LEGACY_DOMAIN no .env): manda quem chegar por ele
+# para o endereço atual, mantendo o caminho (links de convite continuam valendo).
+# Sem a variável, o bloco fica em "localhost", que não é acessível de fora.
+{$LEGACY_DOMAIN:localhost} {
+	redir https://{$APP_DOMAIN}{uri} permanent
+}

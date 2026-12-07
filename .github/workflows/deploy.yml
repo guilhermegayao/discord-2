@@ -20,10 +20,10 @@ jobs:
     timeout-minutes: 10
     environment:
       name: production
-      url: https://discord2-gui.duckdns.org
+      url: https://rubichat.duckdns.org
 
     env:
-      HOST: discord2-gui.duckdns.org
+      HOST: rubichat.duckdns.org
       # Chave pública do servidor SSH da VPS (não é segredo). Fixar aqui impede
       # que o deploy converse com uma máquina que se passe pela VPS.
       HOST_KEY: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG/e9rJDmettHixpAtCDbGScbx7RhIge26Qyrz1kI1U/

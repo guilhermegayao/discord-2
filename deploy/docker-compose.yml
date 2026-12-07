@@ -97,6 +97,7 @@ services:
     restart: unless-stopped
     environment:
       APP_DOMAIN: ${APP_DOMAIN}
+      LEGACY_DOMAIN: ${LEGACY_DOMAIN:-localhost}
     ports:
       - '80:80'
       - '443:443'
