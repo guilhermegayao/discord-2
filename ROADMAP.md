@@ -21,7 +21,7 @@ Prioridade: PC (web + desktop) primeiro, mobile depois. Custo: o mínimo possív
 | 6a   | App desktop Electron: seletor próprio de tela/janela, instalador `.exe`   | ✅ Concluída                               |
 | 6b   | Áudio do sistema no app sem eco (módulo nativo do Windows)                | ✅ Concluída (falta teste manual)          |
 | 7    | Deploy: VPS em São Paulo com Caddy, Postgres e LiveKit próprio            | 🔄 7a, 7b e 7c prontas; falta o teste real |
-| 7d   | Identidade **Rubi**: nome, logo, vermelho e preto, landing page           | 🔄 Pronta no código; falta o novo endereço |
+| 7d   | Identidade **Rubi**: nome, logo, vermelho e preto, landing page           | 🔄 No ar; falta a Release v0.2.0           |
 | 8    | Mobile com Expo (incluindo tela no iOS via ReplayKit/Broadcast Extension) | —                                          |
 
 ---
@@ -586,9 +586,13 @@ Pedido do Guilherme depois do primeiro uso: nome, logo e visual próprios, bem d
 | **Uma fonte para a logo**          | As faces da pedra são as mesmas no site, no favicon e no ícone do Windows: mudar a marca é mudar uma lista.           |
 | **Vermelho de erro ≠ rubi**        | Com a marca vermelha, um erro no mesmo tom pareceria um botão; o erro puxa para o laranja.                            |
 
+### No ar (07/12/2026)
+
+- **https://rubichat.duckdns.org** com certificados do Let's Encrypt; `discord2-gui.duckdns.org` redireciona (301) mantendo o caminho.
+- O primeiro deploy pelo botão com o endereço novo "falhou" só na conferência final: ela rodou enquanto o Caddy ainda pedia o certificado. A conferência agora tenta por até 1 minuto.
+
 ### Pendências
 
-- Criar `rubichat.duckdns.org` (reCAPTCHA do Guilherme), trocar o `APP_DOMAIN` na VPS e ligar o redirecionamento do endereço antigo.
 - Release **v0.2.0** com o instalador `Rubi-Setup.exe` (o botão da landing só baixa depois dela).
 - O app desktop v0.1.0 abre o endereço antigo; com o redirecionamento, a janela pode abrir o site novo no navegador em vez de dentro do app. Solução: instalar a v0.2.0.
 
