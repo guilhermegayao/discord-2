@@ -42,5 +42,7 @@ jobs:
       - name: Rodar o deploy na VPS
         run: ssh -T -i ~/.ssh/deploy -o BatchMode=yes "root@$HOST"
 
+      # Tenta por até ~1 min: logo depois de recriar o Caddy (ou com endereço
+      # novo, enquanto ele pede o certificado), o HTTPS demora uns segundos.
       - name: Conferir o site no ar
-        run: curl -fsS "https://$HOST/api/health"
+        run: curl -fsS --retry 12 --retry-delay 5 --retry-all-errors "https://$HOST/api/health"
