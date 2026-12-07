@@ -40,7 +40,7 @@ jobs:
 
       # Na VPS, essa chave só consegue rodar deploy/deploy.sh (ver deploy/README.md).
       - name: Rodar o deploy na VPS
-        run: ssh -i ~/.ssh/deploy -o BatchMode=yes "root@$HOST"
+        run: ssh -T -i ~/.ssh/deploy -o BatchMode=yes "root@$HOST"
 
       - name: Conferir o site no ar
         run: curl -fsS "https://$HOST/api/health"

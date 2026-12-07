@@ -554,10 +554,11 @@ Plano aprovado: **7a** preparar o projeto para produção · **7b** criar o serv
 ### Imprevistos (7c)
 
 - Um _heredoc_ com `EOF` no meio do texto fechou antes da hora e algumas linhas de documentação rodaram como comandos no PC; nenhum efeito (os comandos falharam sem mudar nada). Lição: texto com blocos de shell vai por arquivo, não por heredoc.
+- **Primeiro uso do botão falhou** (`deploy.sh: No such file`): o script chega na VPS pelo `git pull`, que é ele mesmo quem faz. Na primeira vez, o pull foi feito à mão; daí em diante o botão funcionou (07/12/2026).
+- O segredo `DEPLOY_SSH_KEY` foi cadastrado pelo Guilherme com `gh secret set`, lendo direto do arquivo (a chave não apareceu na tela), e o arquivo privado foi apagado do PC.
 
 ### Pendências
 
-- **O Guilherme cadastra o segredo `DEPLOY_SSH_KEY`** no GitHub (ver `deploy/README.md`) e testa o botão.
 - **Primeira Release**: criar a tag `v0.1.0`.
 - **O teste real** entre dois PCs e pelo celular no 4G (TURN).
 
