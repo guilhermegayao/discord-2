@@ -1,6 +1,9 @@
-// Gera build/icon.png (256x256) sem dependências: um quadrado arredondado
-// azul com um "2" branco. O electron-builder converte o PNG para .ico.
-// Uso: npm run icon -w @discord-2/desktop
+// Gera build/icon.png (256x256) sem dependências: a pedra de rubi da logo
+// sobre um quadrado preto arredondado. O electron-builder converte o PNG
+// para .ico. Uso: npm run icon -w @discord-2/desktop
+//
+// As faces são as mesmas da logo do site (apps/web/src/brand/RubiLogo.tsx),
+// num quadro de 64x64.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,14 +11,43 @@ import { deflateSync } from 'node:zlib';
 
 const SIZE = 256;
 const RADIUS = 56;
-const BG = [88, 101, 242];
-const FG = [255, 255, 255];
+const BG = [9, 9, 11];
+// Mesmo formato do atributo points do SVG: "x,y x,y ...".
+const FACETS = [
+  { fill: '#ff4d6d', points: '20,10 44,10 40,24 24,24' }, // mesa (topo)
+  { fill: '#e11d48', points: '20,10 24,24 8,24' },
+  { fill: '#a3102f', points: '44,10 56,24 40,24' },
+  { fill: '#c8143c', points: '8,24 24,24 32,56' },
+  { fill: '#e8264f', points: '24,24 40,24 32,56' },
+  { fill: '#7a0b22', points: '40,24 56,24 32,56' },
+  { fill: '#ffffff', opacity: 0.35, points: '23,12 31,12 28,19' }, // brilho
+];
+// A pedra ocupa 70% do ícone, centralizada (o desenho vai de y=10 a y=56).
+const SCALE = (SIZE * 0.7) / 48;
+const OFFSET_X = SIZE / 2 - 32 * SCALE;
+const OFFSET_Y = SIZE / 2 - 33 * SCALE;
+const SAMPLES = 4; // 4x4 amostras por pixel: bordas suavizadas
 
-// "2" em uma grade 5x7, cada célula vira um bloco de CELL pixels.
-const GLYPH = ['01110', '10001', '00001', '00010', '00100', '01000', '11111'];
-const CELL = 22;
-const glyphX = (SIZE - GLYPH[0].length * CELL) / 2;
-const glyphY = (SIZE - GLYPH.length * CELL) / 2;
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const facets = FACETS.map(({ fill, opacity = 1, points }) => ({
+  rgb: hex(fill),
+  alpha: opacity,
+  points: points
+    .split(' ')
+    .map((pair) => pair.split(',').map(Number))
+    .map(([x, y]) => [OFFSET_X + x * SCALE, OFFSET_Y + y * SCALE]),
+}));
+
+/** Ponto dentro do polígono (regra par-ímpar). */
+function inside(points, x, y) {
+  let hit = false;
+  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+    const [xi, yi] = points[i];
+    const [xj, yj] = points[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit;
+  }
+  return hit;
+}
 
 /** Cobertura (0..1) do quadrado arredondado no pixel, com borda suavizada. */
 function background(x, y) {
@@ -25,10 +57,21 @@ function background(x, y) {
   return Math.min(Math.max(RADIUS - dist + 0.5, 0), 1);
 }
 
-function inGlyph(x, y) {
-  const col = Math.floor((x - glyphX) / CELL);
-  const row = Math.floor((y - glyphY) / CELL);
-  return GLYPH[row]?.[col] === '1';
+/** Cor do pixel: média das amostras, cada uma com as faces pintadas em ordem. */
+function color(x, y) {
+  const sum = [0, 0, 0];
+  for (let sy = 0; sy < SAMPLES; sy++) {
+    for (let sx = 0; sx < SAMPLES; sx++) {
+      const px = x + (sx + 0.5) / SAMPLES;
+      const py = y + (sy + 0.5) / SAMPLES;
+      let c = BG;
+      for (const f of facets) {
+        if (inside(f.points, px, py)) c = c.map((v, i) => v * (1 - f.alpha) + f.rgb[i] * f.alpha);
+      }
+      c.forEach((v, i) => (sum[i] += v));
+    }
+  }
+  return sum.map((v) => Math.round(v / SAMPLES ** 2));
 }
 
 // Cada linha do PNG começa com o byte do filtro (0 = nenhum), seguido de RGBA.
@@ -36,8 +79,7 @@ const raw = Buffer.alloc(SIZE * (SIZE * 4 + 1));
 for (let y = 0; y < SIZE; y++) {
   const row = y * (SIZE * 4 + 1);
   for (let x = 0; x < SIZE; x++) {
-    const [r, g, b] = inGlyph(x, y) ? FG : BG;
-    raw.set([r, g, b, Math.round(background(x, y) * 255)], row + 1 + x * 4);
+    raw.set([...color(x, y), Math.round(background(x, y) * 255)], row + 1 + x * 4);
   }
 }
 
