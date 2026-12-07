@@ -101,7 +101,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: discord-2-windows
+          name: rubi-windows
           path: apps/desktop/release/*.exe
           if-no-files-found: error
           retention-days: 14
@@ -112,7 +112,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" apps/desktop/release/*.exe --title "discord-2 $GITHUB_REF_NAME" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" apps/desktop/release/*.exe --title "Rubi $GITHUB_REF_NAME" --generate-notes
 
   # Publica as imagens de produção (Fase 7) no GitHub Container Registry.
   # Só na main e só depois dos testes. A VPS (KingHost) é x86: build nativo

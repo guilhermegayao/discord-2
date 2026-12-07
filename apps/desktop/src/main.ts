@@ -45,7 +45,7 @@ function createWindow(): BrowserWindow {
     height: 800,
     minWidth: 940,
     minHeight: 560,
-    title: 'discord-2',
+    title: 'Rubi',
     backgroundColor: '#1e1f22',
     autoHideMenuBar: true,
     show: false,
