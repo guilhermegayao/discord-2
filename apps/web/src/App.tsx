@@ -9,6 +9,7 @@ import { GuildIndex, GuildLayout } from './chat/GuildLayout';
 import { AppLayout } from './layout/AppLayout';
 import { ChannelsHome } from './pages/ChannelsHome';
 import { InvitePage } from './pages/InvitePage';
+import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { createQueryClient } from './queryClient';
@@ -22,6 +23,7 @@ export function App({ queryClient }: { queryClient?: QueryClient }) {
     <QueryClientProvider client={client}>
       <AuthProvider>
         <Routes>
+          <Route path="/" element={<LandingPage />} />
           <Route element={<GuestOnly />}>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />

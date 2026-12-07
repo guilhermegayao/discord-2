@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { App } from './App';
+import { DOWNLOAD_URL } from './pages/LandingPage';
 import { authResponse, server, unauthorized } from './test/server';
 
 function renderApp(path = '/') {
@@ -21,8 +22,50 @@ const loggedIn = () =>
 const LOGGED_IN_HOME = 'Você ainda não está em nenhum servidor';
 
 describe('rotas protegidas e sessão', () => {
-  it('sem sessão, a home redireciona para o login', async () => {
+  it('sem sessão, a home mostra a landing page com o download e o navegador', async () => {
     renderApp('/');
+
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(
+      'Sua galera, sua voz, sua tela.',
+    );
+    expect(screen.getByRole('link', { name: /Baixar para Windows/ })).toHaveAttribute(
+      'href',
+      DOWNLOAD_URL,
+    );
+    // Link fixo da última Release: sempre o instalador mais novo
+    expect(DOWNLOAD_URL).toMatch(/\/releases\/latest\/download\/Rubi-Setup\.exe$/);
+    expect(screen.getByRole('link', { name: 'Abrir no navegador' })).toHaveAttribute(
+      'href',
+      '/register',
+    );
+  });
+
+  it('da landing, "Entrar" leva para o login', async () => {
+    const user = userEvent.setup();
+    renderApp('/');
+
+    await user.click(await screen.findByRole('link', { name: 'Entrar' }));
+
+    expect(
+      await screen.findByRole('heading', { name: 'Boas-vindas de volta!' }),
+    ).toBeInTheDocument();
+  });
+
+  it('no app desktop, a home pula a landing e vai para o login', async () => {
+    Object.assign(window, { desktop: {} });
+    try {
+      renderApp('/');
+
+      expect(
+        await screen.findByRole('heading', { name: 'Boas-vindas de volta!' }),
+      ).toBeInTheDocument();
+    } finally {
+      delete (window as Window & { desktop?: unknown }).desktop;
+    }
+  });
+
+  it('rota desconhecida sem sessão cai no login', async () => {
+    renderApp('/qualquer-coisa');
 
     expect(
       await screen.findByRole('heading', { name: 'Boas-vindas de volta!' }),
