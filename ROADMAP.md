@@ -596,6 +596,7 @@ Plano aprovado: **7a** preparar o projeto para produção · **7b** criar o serv
 - **Dois volumes separados**: um controle para o som da transmissão de tela e outro só para as vozes da chamada (ex.: abaixar o jogo sem abaixar os amigos). Os dois já chegam como faixas separadas do LiveKit (`ScreenShareAudio` e `Microphone`), então dá para ter um volume para cada.
 - **Autenticação forte**: verificação em duas etapas (TOTP, app autenticador), confirmação de e-mail, recuperação de senha, tela de sessões ativas, alerta de login novo; avaliar _passkeys_.
 - **Identidade visual própria**: paleta **vermelho e preto**, bem diferente do Discord.
+- **Página inicial (landing page)** no endereço principal, para quem não está logado: apresentação do app, botão **"Baixar para Windows"** que já inicia o download do instalador e botão **"Abrir no navegador"**. Para o download direto, o instalador precisa de um nome fixo (sem a versão) na Release, aí o link `.../releases/latest/download/<nome>.exe` sempre baixa a mais nova. Fazer junto com a identidade visual nova.
 - **Novo nome e nova logo** (site, app desktop, instalador e futuramente o app de celular).
 - **Layout para celular**: a gaveta de canais (☰) foi o primeiro passo; falta revisar o resto da tela pequena.
 - **Publicar o app de celular** (Fase 8): conta Apple Developer (US$ 99/ano) para TestFlight/App Store; Google Play (US$ 25, uma vez).
