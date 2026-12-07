@@ -21,6 +21,7 @@ Prioridade: PC (web + desktop) primeiro, mobile depois. Custo: o mínimo possív
 | 6a   | App desktop Electron: seletor próprio de tela/janela, instalador `.exe`   | ✅ Concluída                               |
 | 6b   | Áudio do sistema no app sem eco (módulo nativo do Windows)                | ✅ Concluída (falta teste manual)          |
 | 7    | Deploy: VPS em São Paulo com Caddy, Postgres e LiveKit próprio            | 🔄 7a, 7b e 7c prontas; falta o teste real |
+| 7d   | Identidade **Rubi**: nome, logo, vermelho e preto, landing page           | 🔄 Pronta no código; falta o novo endereço |
 | 8    | Mobile com Expo (incluindo tela no iOS via ReplayKit/Broadcast Extension) | —                                          |
 
 ---
@@ -564,6 +565,35 @@ Plano aprovado: **7a** preparar o projeto para produção · **7b** criar o serv
 
 ---
 
+## Fase 7d — Identidade Rubi 🔄 (07/12/2026)
+
+Pedido do Guilherme depois do primeiro uso: nome, logo e visual próprios, bem diferentes do Discord, e uma página inicial com download direto.
+
+### O que foi feito
+
+- **Nome: Rubi** (escolhido pelo Guilherme). Aparece no título das páginas, no login, na janela do app, no instalador (`Rubi-Setup.exe`) e no atalho. O que é interno ficou igual: repositório `discord-2`, pacotes `@discord-2/*`, imagens Docker e o `appId` do instalador (assim a versão nova **atualiza por cima** da antiga).
+- **Logo**: uma pedra de rubi lapidada em SVG (7 faces em tons de vermelho + um brilho). As mesmas coordenadas geram o componente `RubiLogo`, o `favicon.svg` e o ícone do app (`make-icon.mjs`, que agora desenha polígonos com suavização 4x4).
+- **Paleta vermelho e preto** em variáveis CSS: fundos quase pretos, destaque rubi `#e11d48` (texto branco em cima com contraste 4,7:1) e um rubi mais claro para links. O vermelho de **erro** ficou num tom diferente do rubi, para "perigo" não se confundir com "botão principal". As cores soltas no CSS viraram variáveis.
+- **Landing page** em `/` para quem não está logado: apresentação, **"Baixar para Windows"** (link fixo `releases/latest/download/Rubi-Setup.exe`, sempre a última versão) e **"Abrir no navegador"**, mais 4 recursos. Responsiva; a pedra flutua (parado para quem pede menos movimento no sistema). Quem está logado vai direto aos canais; dentro do app desktop ela é pulada.
+- **Novo endereço**: `rubichat.duckdns.org` (`rubi.duckdns.org` e `rubi.com` já tinham dono). O antigo pode redirecionar para o novo pelo Caddy (`LEGACY_DOMAIN`), mantendo o caminho, então convites antigos continuam valendo.
+
+### Decisões tomadas (7d)
+
+| Decisão                            | Motivo                                                                                                                |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| **Renomear só o que o usuário vê** | Trocar repositório, pacotes e imagens quebraria links e o histórico sem ninguém ver diferença.                        |
+| **Instalador com nome fixo**       | O GitHub serve `releases/latest/download/<arquivo>` sempre da última Release: o botão da landing nunca precisa mudar. |
+| **Uma fonte para a logo**          | As faces da pedra são as mesmas no site, no favicon e no ícone do Windows: mudar a marca é mudar uma lista.           |
+| **Vermelho de erro ≠ rubi**        | Com a marca vermelha, um erro no mesmo tom pareceria um botão; o erro puxa para o laranja.                            |
+
+### Pendências
+
+- Criar `rubichat.duckdns.org` (reCAPTCHA do Guilherme), trocar o `APP_DOMAIN` na VPS e ligar o redirecionamento do endereço antigo.
+- Release **v0.2.0** com o instalador `Rubi-Setup.exe` (o botão da landing só baixa depois dela).
+- O app desktop v0.1.0 abre o endereço antigo; com o redirecionamento, a janela pode abrir o site novo no navegador em vez de dentro do app. Solução: instalar a v0.2.0.
+
+---
+
 ## Decisões já tomadas para fases futuras
 
 - **Fase 7: hospedar o próprio LiveKit** (decidido em 28/10/2026), em vez de depender do LiveKit Cloud, cuja banda gratuita acaba rápido com transmissão de tela. A ideia inicial era uma VM gratuita da Oracle, que não deu certo; ficou uma VPS em São Paulo (ver Fase 7).
@@ -595,9 +625,7 @@ Plano aprovado: **7a** preparar o projeto para produção · **7b** criar o serv
 - **Som da transmissão de tela abafado**: revisar taxa de bits, canais e processamento do áudio do PC (o _preset_ de música e o caminho nativo → AudioWorklet).
 - **Dois volumes separados**: um controle para o som da transmissão de tela e outro só para as vozes da chamada (ex.: abaixar o jogo sem abaixar os amigos). Os dois já chegam como faixas separadas do LiveKit (`ScreenShareAudio` e `Microphone`), então dá para ter um volume para cada.
 - **Autenticação forte**: verificação em duas etapas (TOTP, app autenticador), confirmação de e-mail, recuperação de senha, tela de sessões ativas, alerta de login novo; avaliar _passkeys_.
-- **Identidade visual própria**: paleta **vermelho e preto**, bem diferente do Discord.
-- **Página inicial (landing page)** no endereço principal, para quem não está logado: apresentação do app, botão **"Baixar para Windows"** que já inicia o download do instalador e botão **"Abrir no navegador"**. Para o download direto, o instalador precisa de um nome fixo (sem a versão) na Release, aí o link `.../releases/latest/download/<nome>.exe` sempre baixa a mais nova. Fazer junto com a identidade visual nova.
-- **Novo nome e nova logo** (site, app desktop, instalador e futuramente o app de celular).
+- ~~Identidade visual própria, landing page, novo nome e logo~~: feitos na Fase 7d (**Rubi**). Falta a logo no app de celular (Fase 8).
 - **Layout para celular**: a gaveta de canais (☰) foi o primeiro passo; falta revisar o resto da tela pequena.
 - **Publicar o app de celular** (Fase 8): conta Apple Developer (US$ 99/ano) para TestFlight/App Store; Google Play (US$ 25, uma vez).
 

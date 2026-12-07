@@ -1,6 +1,6 @@
 # Deploy (Fase 7): uma VPS só
 
-Produção: **https://discord2-gui.duckdns.org** (VPS KingHost em São Paulo, Ubuntu 24.04, 2 vCPU, 4 GB).
+Produção: **https://rubichat.duckdns.org** (VPS KingHost em São Paulo, Ubuntu 24.04, 2 vCPU, 4 GB).
 
 Tudo roda na VPS, em Docker:
 

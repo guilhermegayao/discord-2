@@ -1,8 +1,8 @@
-# discord-2
+# 💎 Rubi
 
-App de chat, voz e **compartilhamento de tela** no estilo Discord, feito para usar com amigos (inclusive quem usa iPhone) e como projeto de portfólio.
+App de chat, voz e **compartilhamento de tela** para usar com os amigos (inclusive quem usa iPhone), feito como projeto de portfólio. O repositório se chama `discord-2`, o nome de quando o projeto começou como um clone de estudo do Discord; o app ganhou nome e visual próprios (vermelho e preto) depois do primeiro deploy.
 
-**🌐 No ar: https://discord2-gui.duckdns.org** · **⬇️ App para Windows: [última versão](https://github.com/guilhermegayao/discord-2/releases/latest)**
+**🌐 No ar: https://rubichat.duckdns.org** · **⬇️ App para Windows: [baixar](https://github.com/guilhermegayao/discord-2/releases/latest/download/Rubi-Setup.exe)**
 
 > 🚧 Em desenvolvimento. Veja o progresso e as decisões no [ROADMAP.md](ROADMAP.md).
 
@@ -137,11 +137,11 @@ $env:DB_TESTS='1'; npm test -w @discord-2/server
 
 O app desktop abre o mesmo front do navegador numa janela própria, com um seletor de tela/janela no estilo do app.
 
-- **Baixar**: em [Releases](https://github.com/guilhermegayao/discord-2/releases/latest), baixe o `discord-2-setup-….exe`. O app abre o site no ar, então é só instalar e entrar com sua conta.
+- **Baixar**: em [Releases](https://github.com/guilhermegayao/discord-2/releases/latest), baixe o `Rubi-Setup.exe` (ou use o botão da página inicial do site, que baixa direto). O app abre o site no ar, então é só instalar e entrar com sua conta.
 - **Publicar uma versão nova**: suba a versão em `apps/desktop/package.json` e crie uma tag (`git tag v0.2.0 && git push origin v0.2.0`). O CI gera o instalador e cria a Release.
 - **Gerar na sua máquina**: `npm run dist:desktop` (o `.exe` sai em `apps/desktop/release/`).
 - **Primeira execução**: o instalador não é assinado, então o Windows SmartScreen mostra "O Windows protegeu o computador". Clique em **Mais informações → Executar assim mesmo**.
-- O app instalado abre `https://discord2-gui.duckdns.org`; em desenvolvimento (`npm run dev:desktop`), o Vite local. Para outra URL, defina `DISCORD2_APP_URL` antes de abrir.
+- O app instalado abre `https://rubichat.duckdns.org`; em desenvolvimento (`npm run dev:desktop`), o Vite local. Para outra URL, defina `DISCORD2_APP_URL` antes de abrir.
 - **Som do PC sem eco** (Windows 11): no seletor, deixe marcado **🔊 Incluir som do PC**. Vai o som de jogos, vídeos e música, mas não as vozes da chamada, que tocam dentro do app.
 - Gerar o instalador na sua máquina exige o **Visual Studio Build Tools** (carga "Desenvolvimento para desktop com C++"), por causa do módulo nativo de áudio.
 
